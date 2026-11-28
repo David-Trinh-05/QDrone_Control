@@ -47,7 +47,6 @@ __pycache__/
 .env.*
 !.env.example
 .aws/
-.codex/
 .agents/
 *.pem
 *.key

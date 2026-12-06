@@ -8,7 +8,7 @@ nguyên nhân lệch góc. Không dùng lại hằng số bias của phiên ch�
 Đóng model AutoCal nếu đã mở. Trong MATLAB:
 
 ```matlab
-cd('D:\QDrone\QDrone_Control');
+cd('<thu_muc_repo>');
 addpath('pid_diagnostics');
 clear setup_auto_gyro_calibration qdrone_gyrocal_step;
 setup_auto_gyro_calibration(true);

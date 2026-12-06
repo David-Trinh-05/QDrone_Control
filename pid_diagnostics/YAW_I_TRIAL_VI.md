@@ -15,7 +15,7 @@ Không dùng Position Hold trong giai đoạn này; model chưa có chức năng
 Disarm, Stop Stabilizer_QDrone_QGC_OF rồi Save; dừng Mission Server trước khi chuyển model. Trong MATLAB:
 
 ```matlab
-cd('D:\QDrone\QDrone_Control');
+cd('<thu_muc_repo>');
 addpath(fullfile(pwd,'pid_diagnostics'));
 setup_yaw_integral_trial(true);
 ```

@@ -3,7 +3,10 @@ folder=fileparts(mfilename('fullpath'));project=fileparts(folder);addpath(folder
 source='Read_IMU';model='Read_IMU_Height';output=fullfile(project,[model '.slx']);
 if bdIsLoaded(model),error('Close Read_IMU_Height before installing.');end
 if exist(output,'file'),copyfile(output,[output '.' datestr(now,'yyyymmdd_HHMMSS') '.bak']);end
-load_system('D:\QDrone\Read_IMU.slx');save_system(source,output);load_system(output);
+sourceRoot=getenv('QDRONE_SOURCE_MODELS');
+if isempty(sourceRoot),sourceRoot=fullfile(project,'source_models');end
+load_system(fullfile(sourceRoot,'Read_IMU.slx'));
+save_system(source,output);load_system(output);
 set_param(model,'InitFcn',sprintf('addpath(fullfile(fileparts(get_param(''%s'',''FileName'')),''capture_tool''));',model));
 % Source Barometer/1 is RAW Pa before the example's Bias Removal block.
 assert(getSimulinkBlockHandle([model '/Barometer'])~=-1);

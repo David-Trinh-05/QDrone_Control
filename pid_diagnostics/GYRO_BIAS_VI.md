@@ -29,7 +29,7 @@ thay đổi theo nhiệt độ và lần khởi động cảm biến.
 Đóng model GyroCal trước khi chạy:
 
 ```matlab
-cd('D:\QDrone\QDrone_Control');
+cd('<thu_muc_repo>');
 addpath('pid_diagnostics');
 clear check_pid_diagnostics check_gyro_bias;
 check_gyro_bias;       % nguồn nối, giá trị bù, nhánh log, Update Diagram

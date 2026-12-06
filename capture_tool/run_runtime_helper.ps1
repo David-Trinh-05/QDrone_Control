@@ -1,4 +1,7 @@
 $ErrorActionPreference='Stop'
+$quarcRoot = $env:QUARC_ROOT
+if (-not $quarcRoot) { $quarcRoot = Join-Path $env:ProgramFiles 'Quanser\QUARC' }
+$quarcRoot = [System.IO.Path]::GetFullPath($quarcRoot)
 Add-Type -TypeDefinition @"
 using System;
 using System.Collections.Generic;
@@ -6,7 +9,7 @@ using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading;
 public static class QDroneHelperConsole {
- const string Lib=@"C:\Program Files\Quanser\QUARC\quarc_target.dll";
+ const string Lib=@"$quarcRoot\quarc_target.dll";
  [DllImport("kernel32.dll",CharSet=CharSet.Unicode)] static extern bool SetDllDirectory(string path);
  [DllImport(Lib,CallingConvention=CallingConvention.Cdecl,CharSet=CharSet.Ansi)] static extern int target_connect(string uri,int snd,int rcv,out IntPtr target);
  [DllImport(Lib,CallingConvention=CallingConvention.Cdecl)] static extern int target_close(IntPtr target);
@@ -29,7 +32,7 @@ public static class QDroneHelperConsole {
  static ExitEvent exitEvent=(t,h,c,m,e)=>{Console.WriteLine("Runtime terminated: "+Marshal.PtrToStringAnsi(m)+" exit="+e);return 0;};
  static InitEvent initEvent=(t,h,c)=>0;
  public static void Run(){
-  SetDllDirectory(@"C:\Program Files\Quanser\QUARC");
+  SetDllDirectory(@"$quarcRoot");
   string uri="tcpip://192.168.2.52:17000";string name="QDrone_RuntimeProbe.rt-linux_x64";
   IntPtr control;int result=target_connect(uri,65536,65536,out control);Console.WriteLine("Manager connect="+result);if(result<0)return;
   Enumeration en=new Enumeration{enumerate=Marshal.GetFunctionPointerForDelegate(enumerate)};

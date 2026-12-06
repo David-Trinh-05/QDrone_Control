@@ -19,7 +19,7 @@ QGC hiển thị vehicle generic, standby/disarmed của bộ chuyển đổi c�
 PowerShell:
 
 ```powershell
-cd D:\QDrone\QDrone_Control
+cd "<thu_muc_repo>"
 Test-Connection 192.168.2.52 -Count 2
 ```
 
@@ -28,14 +28,14 @@ Test-Connection 192.168.2.52 -Count 2
 Trên máy này Python thật ở đường dẫn dưới; launcher `py` đang trỏ đến bản Microsoft Store không chạy được trong phiên kiểm tra. Môi trường `.venv` đã được tạo; cài thư viện bằng:
 
 ```powershell
-cd D:\QDrone\QDrone_Control
+cd "<thu_muc_repo>"
 & '.\qgc_bridge\.venv\Scripts\python.exe' -m pip install -r .\qgc_bridge\requirements.txt
 ```
 
 Nếu `.venv` chưa có hoặc bạn chuyển sang máy khác, tạo trước bằng Python 3.10 trở lên:
 
 ```powershell
-& 'C:\Users\user\AppData\Local\Programs\Python\Python310\python.exe' -m venv .\qgc_bridge\.venv
+py -3.10 -m venv .\qgc_bridge\.venv
 ```
 
 Nếu pip báo WinError 10013 hoặc không truy cập được mạng, chạy lệnh cài trong PowerShell của bạn có quyền truy cập Internet. Ở lần cập nhật hiện tại đã xác nhận pymavlink 2.4.50 có trong `.venv` và chạy được các test serialization/loopback.
@@ -45,7 +45,7 @@ Nếu pip báo WinError 10013 hoặc không truy cập được mạng, chạy l
 Trong MATLAB/QUARC đang dùng:
 
 ```matlab
-cd('D:\QDrone\QDrone_Control');
+cd('<thu_muc_repo>');
 addpath(fullfile(pwd,'capture_tool'));
 open_system('QDrone_Capture_IMU.slx');
 ```
@@ -78,7 +78,7 @@ QGC nhận dữ liệu từ Python trên chính PC, vì vậy không nhập IP d
 PowerShell, giữ cửa sổ mở:
 
 ```powershell
-cd D:\QDrone\QDrone_Control
+cd "<thu_muc_repo>"
 & '.\qgc_bridge\.venv\Scripts\python.exe' .\qgc_bridge\qdrone_to_qgc.py
 ```
 

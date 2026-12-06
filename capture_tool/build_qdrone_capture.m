@@ -10,7 +10,10 @@ addpath(folder,fullfile(project,'optical_flow'));
 model='QDrone_Capture';output=fullfile(project,[model '.slx']);
 if bdIsLoaded(model),error('Close QDrone_Capture before rebuilding its diagram.');end
 if exist(output,'file'),copyfile(output,[output '.' datestr(now,'yyyymmdd_HHMMSS') '.bak']);end
-load_system('D:\QDrone\Read_IMU.slx');load_system('D:\QDrone\Read_Cameras.slx');
+sourceRoot=getenv('QDRONE_SOURCE_MODELS');
+if isempty(sourceRoot),sourceRoot=fullfile(project,'source_models');end
+load_system(fullfile(sourceRoot,'Read_IMU.slx'));
+load_system(fullfile(sourceRoot,'Read_Cameras.slx'));
 new_system(model);cfg=copy(getActiveConfigSet('Read_IMU'));cfg.Name='CaptureConfig';
 attachConfigSet(model,cfg);setActiveConfigSet(model,cfg.Name);
 set_param(model,'FixedStep','0.001','StopTime','inf','SimulationMode','external');

@@ -41,6 +41,8 @@ run_offline_tests;    % Chỉ kiểm tra tổng hợp, không kết nối drone
 
 Các script `optical_flow/build_fa_native.cmd`, `build_sb_native.cmd`, `pid_diagnostics/build_ry_native.cmd` tạo thêm DLL cho test Python trên Windows. Trong bản xuất `release/QDrone_Control`, các script nhận `MATLAB_ROOT` và `VCVARS64` qua môi trường; mặc định là môi trường gốc nêu trên.
 
+Các script tạo model trong `capture_tool/` tìm model mẫu `Read_IMU.slx` và `Read_Cameras.slx` trong `source_models/` theo mặc định. Nếu các model mẫu của bạn được cài riêng, đặt `QDRONE_SOURCE_MODELS` trỏ đến thư mục chứa chúng. Trên Windows, các script chẩn đoán dùng thư mục cài QUARC trong `ProgramFiles` hoặc thư mục được chỉ định bằng `QUARC_ROOT`.
+
 ## Kết nối và chạy cặp điều khiển
 
 1. Chuẩn bị QDrone, FrSky và máy PC theo quy trình của phòng thí nghiệm. Khi kiểm tra trên bàn, Disarm và tháo cánh; xác nhận E-stop trước khi thử động cơ.

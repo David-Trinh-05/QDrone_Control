@@ -9,7 +9,7 @@ Disarm, tháo cánh. Ctrl+C cầu nối Python, Stop Stabilizer QGC rồi Stop M
 Trong MATLAB:
 
 ```matlab
-cd('D:\QDrone\QDrone_Control');
+cd('<thu_muc_repo>');
 addpath(fullfile(pwd,'qgc_bridge'));
 setup_qgc_optical_flow(true);
 ```
@@ -30,7 +30,7 @@ set_param('Stabilizer_QDrone_QGC_OF','DownloadToTarget','on');
 4. PowerShell:
 
 ```powershell
-cd D:\QDrone\QDrone_Control
+cd "<thu_muc_repo>"
 & '.\qgc_bridge\.venv\Scripts\python.exe' .\qgc_bridge\qdrone_to_qgc.py --source flight
 ```
 

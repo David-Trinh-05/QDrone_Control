@@ -104,7 +104,7 @@ Người dùng đã chạy thành công test MATLAB/MEX, Update Diagram, kiểm 
 Giữ Disarm, Stop model nguồn rồi Save, dừng Mission Server trước khi chuyển model. Trong MATLAB:
 
 ```matlab
-cd('D:\QDrone\QDrone_Control');
+cd('<thu_muc_repo>');
 addpath(fullfile(pwd,'pid_diagnostics'));
 setup_roll_yaw_controller(true);
 ```

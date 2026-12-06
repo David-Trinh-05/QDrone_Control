@@ -2,7 +2,10 @@ function build_capture_from_read_imu
 folder=fileparts(mfilename('fullpath'));project=fileparts(folder);addpath(folder);
 source='Read_IMU';model='QDrone_Capture_IMU';output=fullfile(project,[model '.slx']);
 if bdIsLoaded(model),error('Close QDrone_Capture_IMU first.');end
-load_system('D:\QDrone\Read_IMU.slx');
+sourceRoot=getenv('QDRONE_SOURCE_MODELS');
+if isempty(sourceRoot),sourceRoot=fullfile(project,'source_models');end
+load_system(fullfile(sourceRoot,'Read_IMU.slx'));
+
 if exist(output,'file'),copyfile(output,[output '.' datestr(now,'yyyymmdd_HHMMSS') '.bak']);end
 save_system(source,output);load_system(output);
 % Match all three URI fields used by the working Read_IMU model.

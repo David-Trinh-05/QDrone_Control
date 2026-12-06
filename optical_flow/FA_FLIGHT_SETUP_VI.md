@@ -5,7 +5,7 @@ Trạng thái: đã có bộ điều khiển giảm trôi, SB -1/0/+1 và chế 
 ## 1. Kiểm tra cấu hình hiện có
 
 ```matlab
-cd('D:\QDrone\QDrone_Control');
+cd('<thu_muc_repo>');
 addpath(fullfile(pwd,'optical_flow'));
 configure_fa_flight;
 ```
@@ -21,7 +21,7 @@ Chuẩn bị bàn cờ đen trắng in phẳng, ví dụ 9 × 7 ô vuông. Đo c
 thực tế bằng mm sau khi in. Đặt bàn cờ trong tầm nhìn camera dưới, đủ sáng.
 
 ```matlab
-cd('D:\QDrone\QDrone_Control');
+cd('<thu_muc_repo>');
 addpath('capture_tool','optical_flow');
 rec = open_capture_tool('192.168.2.52',true);
 ```

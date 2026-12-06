@@ -70,7 +70,7 @@ Việc làm:
 Lệnh đọc cấu hình/trạng thái:
 
 ```matlab
-cd('D:\QDrone\QDrone_Control');
+cd('<thu_muc_repo>');
 addpath(fullfile(pwd,'optical_flow'),fullfile(pwd,'pid_diagnostics'),fullfile(pwd,'qgc_bridge'));
 configure_fa_flight;
 [models,err]=qc_get_loaded_models('tcpip://192.168.2.52:17000');

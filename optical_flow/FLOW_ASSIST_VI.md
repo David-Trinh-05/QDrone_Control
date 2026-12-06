@@ -11,7 +11,7 @@ Người dùng đã xác nhận SB là `Host Game Controller/9` (Rz): lên=-1, g
 Để cập nhật Mission Server FA đang có, hạ cánh/Disarm, Stop cả hai model, Save Mission Server rồi chạy:
 
 ```matlab
-cd('D:\QDrone\QDrone_Control');
+cd('<thu_muc_repo>');
 addpath(fullfile(pwd,'optical_flow'));
 clear setup_sb_flow_assist qdrone_sb_mode_step QDroneSBModeBuildable
 setup_sb_flow_assist(true);
@@ -50,7 +50,7 @@ Trong source hiện tại, nhánh Rz cũ có nhãn Takeoff/Autoland tạo trigge
 Sau khi hạ cánh/Disarm, Stop model và lưu bản RYPI cùng Mission Server đang dùng. Các script sao chép bản đã lưu; nếu source Dirty thì dừng để tránh mất thay đổi của bạn.
 
 ```matlab
-cd('D:\QDrone\QDrone_Control');
+cd('<thu_muc_repo>');
 addpath(fullfile(pwd,'optical_flow'),fullfile(pwd,'pid_diagnostics'));
 clear setup_flow_assist qdrone_fa_step QDroneFlowAssistBuildable
 setup_flow_assist(true);
@@ -80,7 +80,7 @@ Setup để `DownloadToTarget=off`, vì vậy chỉ có file executable chưa đ
 Sau khi Disarm và dừng Mission Server cũ, chạy trong MATLAB:
 
 ```matlab
-cd('D:\QDrone\QDrone_Control');
+cd('<thu_muc_repo>');
 mission='Mission_Server_QDrone_Manual_Flight_FrSky_FA';
 open_system(mission);
 set_param(mission,'SimulationMode','external');

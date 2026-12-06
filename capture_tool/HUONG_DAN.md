@@ -2,7 +2,7 @@
 
 ## Đã triển khai
 
-- Model: D:\QDrone\QDrone_Control\QDrone_Capture.slx
+- Model: QDrone_Capture.slx
 - Không có HIL Write; PWM/digital/analog output channels để trống; mọi cờ ghi đầu ra khi khởi tạo/dừng đều tắt.
 - Đọc analog 0–4 (pin ở kênh 4), gyro, accelerometer, magnetometer, áp suất và nhiệt độ barometer.
 - Telemetry yêu cầu chu kỳ 0,001 s. Đây là chu kỳ đọc; không có nghĩa mọi cảm biến có mẫu vật lý mới ở 1 kHz.
@@ -25,7 +25,7 @@ Năm camera dùng chung clock phần mềm nhưng không được đồng bộ e
 1. Hạ drone, Disarm, tháo cánh. Dừng mọi target Stabilizer, Read_Cameras, Read_IMU và Mission Server đang chạy.
 2. Trong MATLAB:
 
-   cd('D:\QDrone\QDrone_Control');
+   cd('<thu_muc_repo>');
    addpath(fullfile(pwd,'capture_tool'),fullfile(pwd,'optical_flow'));
    rec = open_capture_tool;
 

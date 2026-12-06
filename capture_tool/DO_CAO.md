@@ -1,6 +1,6 @@
 ﻿# Độ cao tương đối từ barometer
 
-File model: D:\QDrone\QDrone_Control\Read_IMU_Height.slx
+File model: Read_IMU_Height.slx
 Khối: Ground Reference Height
 
 Đây là ước lượng độ cao tương đối so với vị trí đặt mốc bằng áp suất, KHÔNG phải phép đo khoảng cách trực tiếp xuống mặt đất. Không dùng thay cảm biến range cho optical flow. Thời tiết, gió và luồng khí động cơ có thể gây trôi số đo.
@@ -8,7 +8,7 @@ Khối: Ground Reference Height
 Cách chạy:
 1. Dừng Read_IMU và các target khác dùng drone.
 2. Trong MATLAB:
-   cd('D:\QDrone\QDrone_Control');
+   cd('<thu_muc_repo>');
    addpath(fullfile(pwd,'capture_tool'));
    open_system('Read_IMU_Height.slx');
    open_system('Read_IMU_Height/Ground Reference Height');

@@ -14,7 +14,7 @@ QGC vẫn nhận UDP 14550. Server Addresses để trống nếu chạy QGC và 
 Ctrl+C cầu nối cũ, chạy lại script đã cập nhật:
 
 ```powershell
-cd D:\QDrone\QDrone_Control
+cd "<thu_muc_repo>"
 & '.\qgc_bridge\.venv\Scripts\python.exe' .\qgc_bridge\qdrone_to_qgc.py
 ```
 
@@ -29,7 +29,7 @@ Thực hiện khi các model drone đã Stop, drone Disarm và tháo cánh. Lưu
 Trong MATLAB R2019a/QUARC:
 
 ```matlab
-cd('D:\QDrone\QDrone_Control');
+cd('<thu_muc_repo>');
 addpath(fullfile(pwd,'qgc_bridge'));
 setup_qgc_telemetry('Stabilizer_QDrone',true);
 ```
@@ -52,7 +52,7 @@ Model đầu ra sẽ là `Stabilizer_QDrone_048378_AutoCal_QGC.mdl`. Nhánh Arm 
 4. Trong PowerShell:
 
 ```powershell
-cd D:\QDrone\QDrone_Control
+cd "<thu_muc_repo>"
 & '.\qgc_bridge\.venv\Scripts\python.exe' .\qgc_bridge\qdrone_to_qgc.py --source flight
 ```
 

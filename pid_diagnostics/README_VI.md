@@ -11,7 +11,7 @@ Không tự Build, Download, Start hoặc Arm.
 ## Kiểm tra trong MATLAB R2019a
 
 ```matlab
-cd('D:\QDrone\QDrone_Control');
+cd('<thu_muc_repo>');
 addpath(fullfile(pwd,'pid_diagnostics'));
 check_pid_diagnostics;       % kiểm tra license và Update Diagram
 % Nếu Update Diagram thành công, có thể build cục bộ:

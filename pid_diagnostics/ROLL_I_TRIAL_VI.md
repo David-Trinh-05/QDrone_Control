@@ -7,7 +7,7 @@ autotune đã được xác nhận cho bay tự do. Không ghi đè AutoCal ho�
 ## Tạo, kiểm tra và build cục bộ
 
 ```matlab
-cd('D:\QDrone\QDrone_Control');
+cd('<thu_muc_repo>');
 addpath('pid_diagnostics');
 clear setup_roll_integral_trial qdrone_roll_i_step;
 setup_roll_integral_trial(true);

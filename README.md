@@ -1,5 +1,34 @@
 # Quanser QDrone Control
 
+**English summary** (Vietnamese documentation below)
+
+MATLAB/Simulink + QUARC code that flies a real Quanser QDrone from a FrSky transmitter. On top of the Quanser base models it adds:
+
+- **Flow Assist**: optical-flow processing in C (MEX and code generation) with a switch on the SB channel
+- **Yaw integration** with anti-windup and gyro calibration
+- **Barometric height estimation** (Kalman and low-pass/high-pass variants)
+- **Sensor capture tools** and a read-only MAVLink bridge to QGroundControl (Python)
+
+**Status:** the Flow Assist models are saved at stage 4 (bounded trial). They are not yet validated for stable flight, and Flow Assist does not hold altitude or XY position in metres.
+
+### Results: barometric height
+
+`analysis/height_report.py` reads a `height.csv` log, splits it into runs, and compares raw and filtered height. One log recorded on the QDrone (two runs):
+
+| Run | Samples | Duration | Sample-to-sample std, raw → filtered | Drift, raw → filtered |
+|---|---|---|---|---|
+| 1 | 2884 | 455 s | 0.456 → 0.040 m | +0.43 → +0.41 m |
+| 2 | 2167 | 340 s | 0.455 → 0.037 m | −0.95 → −0.93 m |
+
+The filter cuts sample-to-sample noise by about 11×, but the slow drift is almost the same as in the raw signal, so it comes from the barometer, not from the filter. The log has no ground-truth height, so these numbers show smoothness, not accuracy. Tracked in [#2](https://github.com/David-Trinh-05/QDrone_Control/issues/2).
+
+```bash
+python3 analysis/height_report.py path/to/height.csv   # the log itself is not in the repository
+cd analysis && python3 -m unittest -v
+```
+
+---
+
 Mã nguồn MATLAB/Simulink + QUARC để điều khiển Quanser QDrone qua tay điều khiển FrSky, cùng bộ xử lý optical flow, tích phân yaw, thu cảm biến và cầu nối telemetry QGroundControl.
 
 ## Thành phần

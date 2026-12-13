@@ -28,6 +28,7 @@ The filter cuts sample-to-sample noise by about 11×, but the slow drift is almo
 ```bash
 python3 analysis/height_report.py path/to/height.csv   # the log itself is not in the repository
 python3 analysis/flight_report.py path/to/saved_data/Stabilizer_QDrone_048378   # per-flight summary of QUARC log pairs
+python3 analysis/depth_report.py path/to/capture_sessions/<session>   # RealSense depth ranges
 cd analysis && python3 -m unittest -v   # also run in CI; the MATLAB/QUARC parts need MATLAB and the drone, so CI does not cover them
 ```
 
@@ -58,7 +59,7 @@ The raw logs belong to the lab and are not in the repository; only these aggrega
 
 - **Ground-truth height** (issue [#2](https://github.com/David-Trinh-05/QDrone_Control/issues/2)): the barometric drift above cannot be judged without a measured height.
 - **Low-battery behaviour:** the models raise a Low Battery flag at 10.5 V, and the logs do not record what it does to the motors. Log the flag and the thrust command together, then decide whether a gate is needed. This needs MATLAB and the drone.
-- **RealSense depth (not started):** `capture_tool/build_qdrone_capture.m` can add the RealSense RGB/IR/depth streams (about 2 Hz recording), but the saved capture sessions were made with `include_realsense=false`, so no depth data exists yet and nothing in the control path uses it. The Quanser guide describes only the optical-flow camera as downward-facing. Before planning any use, confirm how the RealSense is mounted: a forward-facing camera gives obstacle distance, not height above ground.
+- **RealSense depth:** `capture_tool/build_qdrone_capture.m` can add the RealSense RGB/IR/depth streams (about 2 Hz recording), and `analysis/depth_report.py capture_sessions/<session>` reports the valid-pixel fraction and the range (median, 5th and 95th percentile) in the centre window of each depth frame. It is tested only on synthetic frames: the saved capture sessions were made with `include_realsense=false`, so no real depth data exists yet, and nothing in the control path uses it. The depth unit is assumed to be millimetres. The Quanser guide describes only the optical-flow camera as downward-facing, so confirm how the RealSense is mounted before using it: a forward-facing camera gives obstacle distance, not height above ground.
 
 ---
 

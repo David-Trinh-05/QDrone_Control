@@ -15,10 +15,11 @@ MATLAB/Simulink + QUARC code that flies a real Quanser QDrone from a FrSky trans
 
 ### Results: barometric height
 
-`analysis/height_report.py` reads a `height.csv` log, splits it into runs, and compares raw and filtered height. One log recorded on the QDrone (two runs):
+`analysis/height_report.py` reads a `height.csv` log, splits it into runs, and compares raw and filtered height. Three runs recorded on the QDrone on the same day (runs 1-2 in one log, run 0 in an earlier log):
 
 | Run | Samples | Duration | Sample-to-sample std, raw → filtered | Drift, raw → filtered |
 |---|---|---|---|---|
+| 0 | 640 | 109 s | 0.456 → 0.042 m | −0.43 → −0.41 m |
 | 1 | 2884 | 455 s | 0.456 → 0.040 m | +0.43 → +0.41 m |
 | 2 | 2167 | 340 s | 0.455 → 0.037 m | −0.95 → −0.93 m |
 
@@ -26,8 +27,32 @@ The filter cuts sample-to-sample noise by about 11×, but the slow drift is almo
 
 ```bash
 python3 analysis/height_report.py path/to/height.csv   # the log itself is not in the repository
+python3 analysis/flight_report.py path/to/saved_data/Stabilizer_QDrone_048378   # per-flight summary of QUARC log pairs
 cd analysis && python3 -m unittest -v   # also run in CI; the MATLAB/QUARC parts need MATLAB and the drone, so CI does not cover them
 ```
+
+### Results: flight logs
+
+`analysis/flight_report.py` summarises QUARC log pairs (`QDrone_*.mat` + `Stabilizer_*.mat`) per session. "Powered" means the thrust command is above 4 N; the logs have no arm gate, so this does not prove the vehicle was airborne. The ten powered sessions below were recorded on 4-6 Nov with the Quanser stock Stabilizer and early variants, before the current Flow Assist pair, so they are a baseline and not a result of Flow Assist.
+
+| Session (Nov 2026) | Powered | Gyro RMS | Motor at limit | Battery below 10.5 V | Battery below 9 V |
+|---|---|---|---|---|---|
+| 04, 10:05 | 55 s | 11.0 °/s | 0.1 % | 36 % of powered time | 15 % |
+| 05, 13:04 | 44 s | 14.4 °/s | 2.2 % | 55 % | 0.2 % |
+| 05, 13:08 | 44 s | 10.5 °/s | 1.3 % | 51 % | 24 % |
+| 05, 14:17 | 19 s | 5.7 °/s | 0 % | 63 % | 25 % |
+| 05, 14:41 | 40 s | 31.0 °/s | 16.9 % | 0 % | 0 % |
+| 06, 13:03 | 22 s | 35.6 °/s | 1.2 % | 0 % | 0 % |
+| 06, 14:44 (optical-flow variant) | 34 s | 21.0 °/s | 3.0 % | 0 % | 0 % |
+| 06, 14:49 | 12 s | 24.0 °/s | 2.2 % | 0 % | 0 % |
+| 06, 17:23 | 46 s | 24.6 °/s | 1.2 % | 0 % | 0 % |
+| 06, 17:30 | 38 s | 24.0 °/s | 3.2 % | 0 % | 0 % |
+
+- The four sessions of 4-5 Nov up to 14:17 spent 36-63 % of the powered time below 10.5 V, the level at which the Stabilizer models raise their Low Battery flag, and three of them read below 9 V (3 × 3.0 V) for 15-25 % of the time, still after a 9-sample median filter, so these are not single-sample dropouts. From 05 Nov 14:41 on, no session goes below 10.5 V. The log cannot tell a weak pack from a measurement artefact under load, and it does not record what the flag did to the motors.
+- On 05 Nov 14:41, 17 % of the motor commands sat at the limit while the gyro RMS was 31 °/s, the worst session for control authority.
+- Four further sessions were empty or truncated and are skipped with a message.
+
+The raw logs belong to the lab and are not in the repository; only these aggregates are.
 
 ---
 

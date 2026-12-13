@@ -54,6 +54,12 @@ cd analysis && python3 -m unittest -v   # also run in CI; the MATLAB/QUARC parts
 
 The raw logs belong to the lab and are not in the repository; only these aggregates are.
 
+### Next steps
+
+- **Ground-truth height** (issue [#2](https://github.com/David-Trinh-05/QDrone_Control/issues/2)): the barometric drift above cannot be judged without a measured height.
+- **Low-battery behaviour:** the models raise a Low Battery flag at 10.5 V, and the logs do not record what it does to the motors. Log the flag and the thrust command together, then decide whether a gate is needed. This needs MATLAB and the drone.
+- **RealSense depth (not started):** `capture_tool/build_qdrone_capture.m` can add the RealSense RGB/IR/depth streams (about 2 Hz recording), but the saved capture sessions were made with `include_realsense=false`, so no depth data exists yet and nothing in the control path uses it. The Quanser guide describes only the optical-flow camera as downward-facing. Before planning any use, confirm how the RealSense is mounted: a forward-facing camera gives obstacle distance, not height above ground.
+
 ---
 
 ## Overview

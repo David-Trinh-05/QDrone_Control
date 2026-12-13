@@ -1,6 +1,8 @@
 # Quanser QDrone Control
 
-**English summary** (Vietnamese documentation below)
+[![Analysis tests](https://github.com/David-Trinh-05/QDrone_Control/actions/workflows/analysis.yml/badge.svg)](https://github.com/David-Trinh-05/QDrone_Control/actions/workflows/analysis.yml)
+
+**Summary**
 
 MATLAB/Simulink + QUARC code that flies a real Quanser QDrone from a FrSky transmitter. On top of the Quanser base models it adds:
 
@@ -24,81 +26,83 @@ The filter cuts sample-to-sample noise by about 11×, but the slow drift is almo
 
 ```bash
 python3 analysis/height_report.py path/to/height.csv   # the log itself is not in the repository
-cd analysis && python3 -m unittest -v
+cd analysis && python3 -m unittest -v   # also run in CI; the MATLAB/QUARC parts need MATLAB and the drone, so CI does not cover them
 ```
 
 ---
 
-Mã nguồn MATLAB/Simulink + QUARC để điều khiển Quanser QDrone qua tay điều khiển FrSky, cùng bộ xử lý optical flow, tích phân yaw, thu cảm biến và cầu nối telemetry QGroundControl.
+## Overview
 
-## Thành phần
+MATLAB/Simulink + QUARC source code for flying a Quanser QDrone from a FrSky transmitter, together with an optical-flow processor, yaw integration, sensor capture and a QGroundControl telemetry bridge.
 
-| Thành phần | Tệp/thư mục |
+## Components
+
+| Component | Files / folders |
 | --- | --- |
-| Mission Server trên PC Windows | `Mission_Server_QDrone_Manual_Flight_FrSky_FA.mdl` |
-| Stabilizer trên QDrone Linux x64 | `Stabilizer_QDrone_QGC_OF_RYPI_FA.mdl` |
-| Cặp model gốc để đối chiếu | `Mission_Server_QDrone_Manual_Flight_FrSky.mdl`, `Stabilizer_QDrone_048378.mdl` |
-| Thu IMU / camera | `QDrone_Capture_IMU.slx`, `QDrone_Capture.slx`, `capture_tool/` |
-| Đo độ cao tương đối | `Read_IMU_Height_Kalman_LP_HP_Raw.slx`, các hàm `qdrone_*height*.m` |
-| Optical flow, công tắc SB, Flow Assist | `optical_flow/` (MATLAB + C) |
-| Tích phân yaw, anti-windup, gyro calibration | `pid_diagnostics/` (MATLAB + C) |
-| Telemetry MAVLink chỉ đọc | `qgc_bridge/` (Python) |
+| Mission Server on the Windows PC | `Mission_Server_QDrone_Manual_Flight_FrSky_FA.mdl` |
+| Stabilizer on the QDrone (Linux x64) | `Stabilizer_QDrone_QGC_OF_RYPI_FA.mdl` |
+| Original model pair, for comparison | `Mission_Server_QDrone_Manual_Flight_FrSky.mdl`, `Stabilizer_QDrone_048378.mdl` |
+| IMU / camera capture | `QDrone_Capture_IMU.slx`, `QDrone_Capture.slx`, `capture_tool/` |
+| Relative height measurement | `Read_IMU_Height_Kalman_LP_HP_Raw.slx`, the `qdrone_*height*.m` functions |
+| Optical flow, SB switch, Flow Assist | `optical_flow/` (MATLAB + C) |
+| Yaw integration, anti-windup, gyro calibration | `pid_diagnostics/` (MATLAB + C) |
+| Read-only MAVLink telemetry | `qgc_bridge/` (Python) |
 
-Tên Stabilizer vẫn có `QGC`, nhưng nhánh telemetry QGC đã được gỡ khỏi cặp FA ngày 09/11/2026. Cặp FA dùng Mission Server/FrSky và Scope/log Simulink. QGC không thay thế Mission Server và không gửi lệnh bay qua bridge.
+The Stabilizer name still contains `QGC`, but the QGC telemetry branch was removed from the FA pair on 2026-11-09. The FA pair uses the Mission Server/FrSky and Simulink Scope/logging. QGC does not replace the Mission Server and sends no flight commands through the bridge.
 
-## Yêu cầu
+## Requirements
 
-- Máy Windows với MATLAB/Simulink. Môi trường gốc: MATLAB R2019a, QUARC và Visual Studio 2017 x64. Phiên bản khác cần kiểm tra tương thích thực tế.
-- MATLAB Coder, Simulink Coder và các toolbox/blockset cần bởi model; Computer Vision Toolbox nếu hiệu chuẩn camera bằng `cameraCalibrator`/`calibrate_fa_camera`.
-- QUARC và thư viện/driver QDrone do Quanser cung cấp, target Linux x64 trên drone, tay FrSky đã được Windows nhận diện.
-- Python 3.10+ và `qgc_bridge/requirements.txt` nếu dùng telemetry QGC. Phần điều khiển Simulink không cần Python.
+- A Windows machine with MATLAB/Simulink. Original environment: MATLAB R2019a, QUARC and Visual Studio 2017 x64. Other versions need to be checked for compatibility.
+- MATLAB Coder, Simulink Coder and the toolboxes/blocksets the models need; Computer Vision Toolbox if you calibrate the camera with `cameraCalibrator`/`calibrate_fa_camera`.
+- QUARC and the QDrone libraries/drivers supplied by Quanser, a Linux x64 target on the drone, and a FrSky transmitter recognised by Windows.
+- Python 3.10+ and `qgc_bridge/requirements.txt` if you use QGC telemetry. The Simulink control part does not need Python.
 
-Repository chứa mã dự án; MATLAB, QUARC, toolchain, firmware và thư viện thương mại phải được cài riêng bằng giấy phép hợp lệ. Không kèm executable, MEX, cache build hay log đo cũ.
+The repository contains the project code only. MATLAB, QUARC, toolchains, firmware and commercial libraries must be installed separately under valid licences. No executables, MEX files, build caches or old measurement logs are included.
 
-## Thiết lập sau khi tải mã
+## Setup after downloading the code
 
-Giải nén hoặc clone repository vào một thư mục bất kỳ. Trong MATLAB, chuyển **Current Folder** tới thư mục có README này rồi chạy:
+Extract or clone the repository into any folder. In MATLAB, set the **Current Folder** to the folder containing this README and run:
 
 ```matlab
 setup_project;
-mex -setup C          % Chọn compiler C tương thích, thường chỉ cần một lần
-build_mex;            % Build cả gateway FA cũ/timed, SB và yaw-only từ C
-run_offline_tests;    % Chỉ kiểm tra tổng hợp, không kết nối drone
+mex -setup C          % Pick a compatible C compiler, usually needed only once
+build_mex;            % Build the old/timed FA gateways, SB and yaw-only gateways from C
+run_offline_tests;    % Synthetic checks only, no drone connection
 ```
 
-`setup_project` chỉ thêm đường dẫn. Không chạy các script `setup_*` để bắt đầu lần đầu: nhiều script tạo lại model hoặc thay cấu hình thử nghiệm. Dùng trực tiếp cặp model FA có sẵn.
+`setup_project` only adds paths. Do not run the `setup_*` scripts for a first start: many of them regenerate models or change the trial configuration. Use the existing FA model pair directly.
 
-Các script `optical_flow/build_fa_native.cmd`, `build_sb_native.cmd`, `pid_diagnostics/build_ry_native.cmd` tạo thêm DLL cho test Python trên Windows. Trong bản xuất `release/QDrone_Control`, các script nhận `MATLAB_ROOT` và `VCVARS64` qua môi trường; mặc định là môi trường gốc nêu trên.
+The scripts `optical_flow/build_fa_native.cmd`, `build_sb_native.cmd` and `pid_diagnostics/build_ry_native.cmd` build extra DLLs for the Python tests on Windows. In the exported `release/QDrone_Control` copy, these scripts take `MATLAB_ROOT` and `VCVARS64` from the environment; the defaults are the original environment described above.
 
-Các script tạo model trong `capture_tool/` tìm model mẫu `Read_IMU.slx` và `Read_Cameras.slx` trong `source_models/` theo mặc định. Nếu các model mẫu của bạn được cài riêng, đặt `QDRONE_SOURCE_MODELS` trỏ đến thư mục chứa chúng. Trên Windows, các script chẩn đoán dùng thư mục cài QUARC trong `ProgramFiles` hoặc thư mục được chỉ định bằng `QUARC_ROOT`.
+The model-generation scripts in `capture_tool/` look for the template models `Read_IMU.slx` and `Read_Cameras.slx` in `source_models/` by default. If your template models are installed elsewhere, set `QDRONE_SOURCE_MODELS` to the folder that contains them. On Windows, the diagnostic scripts use the QUARC install folder under `ProgramFiles`, or the folder given by `QUARC_ROOT`.
 
-## Kết nối và chạy cặp điều khiển
+## Connect and run the control pair
 
-1. Chuẩn bị QDrone, FrSky và máy PC theo quy trình của phòng thí nghiệm. Khi kiểm tra trên bàn, Disarm và tháo cánh; xác nhận E-stop trước khi thử động cơ.
-2. Mạng hiện tại trong model: PC `192.168.2.5`, drone `192.168.2.52`. Kiểm tra **Communication**, địa chỉ Mission Server và URI target trong cấu hình QUARC ở cả hai model; đổi theo mạng thực tế nếu cần. QUARC target manager trên drone hiện dùng `tcpip://192.168.2.52:17000`.
-3. Dừng model Capture/Read_IMU hoặc model khác đang chiếm HIL/camera trước khi chạy Stabilizer.
-4. Mở hai model:
+1. Prepare the QDrone, the FrSky transmitter and the PC following your laboratory's procedure. For bench tests, disarm and remove the propellers, and confirm the E-stop before testing the motors.
+2. Current network in the models: PC `192.168.2.5`, drone `192.168.2.52`. Check **Communication**, the Mission Server address and the target URI in the QUARC configuration of both models, and change them to match your network if needed. The QUARC target manager on the drone currently uses `tcpip://192.168.2.52:17000`.
+3. Stop the Capture/Read_IMU model, or any other model that holds the HIL board or camera, before running the Stabilizer.
+4. Open the two models:
 
    ```matlab
    setup_project;
    open_system('Mission_Server_QDrone_Manual_Flight_FrSky_FA.mdl');
    open_system('Stabilizer_QDrone_QGC_OF_RYPI_FA.mdl');
-   configure_fa_flight;  % Chỉ đọc và hiển thị stage/thông số hiện tại
+   configure_fa_flight;  % Only reads and displays the current stage and parameters
    ```
 
-5. Kiểm tra Mission dùng QUARC Windows x64 trên PC; Stabilizer dùng QUARC Linux x64 trên drone. Kiểm tra ánh xạ trục/kênh tay điều khiển và trạng thái Disarm/E-stop.
-6. Build hai model bằng QUARC. Build lại từ nguồn trên máy đang dùng, tải đúng executable tới target tương ứng. Chỉ Start theo quy trình QUARC của hệ thống sau khi kiểm tra cấu hình. Bộ mã không tự Start/Arm drone.
-7. Theo dõi kết nối, IMU, góc nghiêng, gyro calibration và lỗi/watchdog trên Scope. Chỉ Arm/bay theo quy trình thử nghiệm đã được xác nhận cho thiết bị của bạn. Khi kết thúc, hạ cánh, Disarm rồi Stop cả hai model.
+5. Check that the Mission model uses QUARC Windows x64 on the PC and the Stabilizer uses QUARC Linux x64 on the drone. Check the transmitter's axis/channel mapping and the Disarm/E-stop state.
+6. Build both models with QUARC. Rebuild from source on the machine you use and download the right executable to the matching target. Start only following your system's QUARC procedure, after checking the configuration. The code does not start or arm the drone by itself.
+7. Watch the connection, IMU, tilt angles, gyro calibration and errors/watchdog on the Scope. Arm and fly only according to a test procedure that has been approved for your equipment. When finished, land, disarm, and stop both models.
 
-**Cấu hình snapshot:** model FA hiện lưu stage **4** (bounded trial), `RYPI Enable Roll Yaw = [0;1]` (chỉ tích phân yaw), và thông số camera/độ cao tham chiếu của lần thử trên máy gốc. Xuất mã không thay gain hoặc stage này. Đây không phải cấu hình phổ dụng cho drone/camera khác và chưa phải xác nhận bay ổn định. SB lên/giữa yêu cầu Angle; SB xuống yêu cầu FA khi các gate thỏa mãn. Flow Assist không có giữ độ cao hay định vị XY theo mét.
+**Configuration snapshot:** the FA models are saved at stage **4** (bounded trial), with `RYPI Enable Roll Yaw = [0;1]` (yaw integration only), and with the camera and reference-height parameters of the trial on the original machine. Exporting the code does not change these gains or this stage. This is not a general configuration for another drone or camera, and it is not a confirmation of stable flight. SB up/middle requires Angle mode; SB down requires FA when the gates are satisfied. Flow Assist has no altitude hold and no XY positioning in metres.
 
-Đọc [hướng dẫn FA](optical_flow/FA_FLIGHT_SETUP_VI.md), [pipeline kiểm chứng](optical_flow/FA_DEPLOYMENT_PIPELINE_VI.md), và mã `setup_fa_timing_trial.m`/`setup_fa_bounded_trial.m` cho các stage timed/bounded. Không dùng bằng chứng ground verification của máy khác; tự thu và kiểm chứng với camera/lắp đặt thực tế.
+Read the [FA setup guide](optical_flow/FA_FLIGHT_SETUP_VI.md) and the [verification pipeline](optical_flow/FA_DEPLOYMENT_PIPELINE_VI.md) (both in Vietnamese), and the code in `setup_fa_timing_trial.m`/`setup_fa_bounded_trial.m` for the timed/bounded stages. Do not rely on the ground-verification evidence from another machine; collect and verify your own with your actual camera and mounting.
 
-## Thu cảm biến và QGroundControl
+## Sensor capture and QGroundControl
 
-Đây là chế độ riêng, không chạy đồng thời với cặp điều khiển chiếm cùng phần cứng. Mở `QDrone_Capture_IMU.slx`, Build/Start bằng QUARC sau khi dừng model bay. Dùng `capture_tool/open_capture_tool.m` với model camera khi cần ghi dữ liệu; xem [hướng dẫn capture](capture_tool/HUONG_DAN.md).
+This is a separate mode. Do not run it at the same time as the control pair, because both use the same hardware. Open `QDrone_Capture_IMU.slx` and Build/Start it with QUARC after stopping the flight models. Use `capture_tool/open_capture_tool.m` with the camera model when you need to record data; see the [capture guide](capture_tool/HUONG_DAN.md) (Vietnamese).
 
-Với QGC, từ PowerShell ở thư mục repository:
+For QGC, from PowerShell in the repository folder:
 
 ```powershell
 python -m venv qgc_bridge/.venv
@@ -107,12 +111,12 @@ python -m venv qgc_bridge/.venv
 ./qgc_bridge/.venv/Scripts/python.exe qgc_bridge/qdrone_to_qgc.py
 ```
 
-Bridge đọc TCP `192.168.2.52:18910` và gửi MAVLink UDP tới `127.0.0.1:14550`. Chỉ một client dùng luồng telemetry tại một thời điểm; đóng dashboard capture khi bridge dùng cổng này. Xem [hướng dẫn QGC](qgc_bridge/HUONG_DAN.md). Test Python ngoại tuyến:
+The bridge reads TCP `192.168.2.52:18910` and sends MAVLink over UDP to `127.0.0.1:14550`. Only one client can use the telemetry stream at a time; close the capture dashboard while the bridge uses this port. See the [QGC guide](qgc_bridge/HUONG_DAN.md) (Vietnamese). Offline Python tests:
 
 ```powershell
 ./qgc_bridge/.venv/Scripts/python.exe -m unittest discover -s qgc_bridge -p 'test_*.py' -v
 ```
 
-## Ghi chú bản quyền
+## Copyright notes
 
-Các model gốc/thư viện Quanser giữ quyền của chủ sở hữu tương ứng; bộ mã chưa bổ sung giấy phép phân phối mới.
+The original Quanser models and libraries remain the property of their respective owners; this code base has not added a new distribution licence.

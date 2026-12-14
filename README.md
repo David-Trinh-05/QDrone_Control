@@ -28,7 +28,9 @@ The filter cuts sample-to-sample noise by about 11×, but the slow drift is almo
 ```bash
 python3 analysis/height_report.py path/to/height.csv   # the log itself is not in the repository
 python3 analysis/flight_report.py path/to/saved_data/Stabilizer_QDrone_048378   # per-flight summary of QUARC log pairs
+python3 analysis/height_truth_report.py path/to/height_sessions/<session>   # ruler markers vs estimate
 python3 analysis/depth_report.py path/to/capture_sessions/<session>   # RealSense depth ranges
+python3 analysis/flight_report.py <folder> --json r.json && python3 analysis/plot_flights.py docs/flight_summary.png r.json   # chart; needs matplotlib
 cd analysis && python3 -m unittest -v   # also run in CI; the MATLAB/QUARC parts need MATLAB and the drone, so CI does not cover them
 ```
 
@@ -50,6 +52,8 @@ cd analysis && python3 -m unittest -v   # also run in CI; the MATLAB/QUARC parts
 | 06, 17:30 | 38 s | 24.0 °/s | 3.2 % | 0 % | 0 % |
 
 - The four sessions of 4-5 Nov up to 14:17 spent 36-63 % of the powered time below 10.5 V, the level at which the Stabilizer models raise their Low Battery flag, and three of them read below 9 V (3 × 3.0 V) for 15-25 % of the time, still after a 9-sample median filter, so these are not single-sample dropouts. From 05 Nov 14:41 on, no session goes below 10.5 V. The log cannot tell a weak pack from a measurement artefact under load, and it does not record what the flag did to the motors.
+![Gyro RMS and low-battery time per flight](docs/flight_summary.png)
+
 - On 05 Nov 14:41, 17 % of the motor commands sat at the limit while the gyro RMS was 31 °/s, the worst session for control authority.
 - Four further sessions were empty or truncated and are skipped with a message.
 
@@ -57,8 +61,9 @@ The raw logs belong to the lab and are not in the repository; only these aggrega
 
 ### Next steps
 
-- **Ground-truth height** (issue [#2](https://github.com/David-Trinh-05/QDrone_Control/issues/2)): the barometric drift above cannot be judged without a measured height.
-- **Low-battery behaviour:** the models raise a Low Battery flag at 10.5 V, and the logs do not record what it does to the motors. Log the flag and the thrust command together, then decide whether a gate is needed. This needs MATLAB and the drone.
+- **Ground-truth height** (issue [#2](https://github.com/David-Trinh-05/QDrone_Control/issues/2)): the barometric drift above cannot be judged without a measured height. The ruler test is in `capture_tool/KIEM_CHUNG_DO_CAO.md` and `analysis/height_truth_report.py` compares its markers with the estimate.
+- **Low-battery behaviour:** the models raise a Low Battery flag at 10.5 V. In the FA model the flag is wired to the LED colour logic and the telemetry packet; a text search of the `.mdl` found no link to the motor command path, which is not proof. The logs do not record the flag. Confirm the wiring in Simulink and log the flag with the thrust command. This needs MATLAB and the drone.
+- **Everything that needs the drone** is listed with steps in [docs/HARDWARE_TODO_VI.md](docs/HARDWARE_TODO_VI.md) (Vietnamese).
 - **RealSense depth:** `capture_tool/build_qdrone_capture.m` can add the RealSense RGB/IR/depth streams (about 2 Hz recording), and `analysis/depth_report.py capture_sessions/<session>` reports the valid-pixel fraction and the range (median, 5th and 95th percentile) in the centre window of each depth frame. It is tested only on synthetic frames: the saved capture sessions were made with `include_realsense=false`, so no real depth data exists yet, and nothing in the control path uses it. The depth unit is assumed to be millimetres. The Quanser guide describes only the optical-flow camera as downward-facing, so confirm how the RealSense is mounted before using it: a forward-facing camera gives obstacle distance, not height above ground.
 
 ---
@@ -128,11 +133,11 @@ The model-generation scripts in `capture_tool/` look for the template models `Re
 
 **Configuration snapshot:** the FA models are saved at stage **4** (bounded trial), with `RYPI Enable Roll Yaw = [0;1]` (yaw integration only), and with the camera and reference-height parameters of the trial on the original machine. Exporting the code does not change these gains or this stage. This is not a general configuration for another drone or camera, and it is not a confirmation of stable flight. SB up/middle requires Angle mode; SB down requires FA when the gates are satisfied. Flow Assist has no altitude hold and no XY positioning in metres.
 
-Read the [FA setup guide](optical_flow/FA_FLIGHT_SETUP_VI.md) and the [verification pipeline](optical_flow/FA_DEPLOYMENT_PIPELINE_VI.md) (both in Vietnamese), and the code in `setup_fa_timing_trial.m`/`setup_fa_bounded_trial.m` for the timed/bounded stages. Do not rely on the ground-verification evidence from another machine; collect and verify your own with your actual camera and mounting.
+Read the [FA setup guide](optical_flow/FA_FLIGHT_SETUP.md) (English; [Vietnamese original](optical_flow/FA_FLIGHT_SETUP_VI.md)) and the [verification pipeline](optical_flow/FA_DEPLOYMENT_PIPELINE_VI.md) (Vietnamese), and the code in `setup_fa_timing_trial.m`/`setup_fa_bounded_trial.m` for the timed/bounded stages. Do not rely on the ground-verification evidence from another machine; collect and verify your own with your actual camera and mounting.
 
 ## Sensor capture and QGroundControl
 
-This is a separate mode. Do not run it at the same time as the control pair, because both use the same hardware. Open `QDrone_Capture_IMU.slx` and Build/Start it with QUARC after stopping the flight models. Use `capture_tool/open_capture_tool.m` with the camera model when you need to record data; see the [capture guide](capture_tool/HUONG_DAN.md) (Vietnamese).
+This is a separate mode. Do not run it at the same time as the control pair, because both use the same hardware. Open `QDrone_Capture_IMU.slx` and Build/Start it with QUARC after stopping the flight models. Use `capture_tool/open_capture_tool.m` with the camera model when you need to record data; see the [capture guide](capture_tool/GUIDE.md) (English; [Vietnamese original](capture_tool/HUONG_DAN.md)).
 
 For QGC, from PowerShell in the repository folder:
 
@@ -143,7 +148,7 @@ python -m venv qgc_bridge/.venv
 ./qgc_bridge/.venv/Scripts/python.exe qgc_bridge/qdrone_to_qgc.py
 ```
 
-The bridge reads TCP `192.168.2.52:18910` and sends MAVLink over UDP to `127.0.0.1:14550`. Only one client can use the telemetry stream at a time; close the capture dashboard while the bridge uses this port. See the [QGC guide](qgc_bridge/HUONG_DAN.md) (Vietnamese). Offline Python tests:
+The bridge reads TCP `192.168.2.52:18910` and sends MAVLink over UDP to `127.0.0.1:14550`. Only one client can use the telemetry stream at a time; close the capture dashboard while the bridge uses this port. See the [QGC guide](qgc_bridge/GUIDE.md) (English; [Vietnamese original](qgc_bridge/HUONG_DAN.md)). Offline Python tests:
 
 ```powershell
 ./qgc_bridge/.venv/Scripts/python.exe -m unittest discover -s qgc_bridge -p 'test_*.py' -v

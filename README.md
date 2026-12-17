@@ -59,6 +59,8 @@ cd analysis && python3 -m unittest -v   # also run in CI; the MATLAB/QUARC parts
 
 The raw logs belong to the lab and are not in the repository; only these aggregates are.
 
+**[Validation review](docs/validation-review.md)** · Audit paired QUARC clocks, score independent height markers and review tracking or fallback traces. The review includes data requirements and a team sign-off form.
+
 ### Next steps
 
 - **Ground-truth height** (issue [#2](https://github.com/David-Trinh-05/QDrone_Control/issues/2)): the barometric drift above cannot be judged without a measured height. The ruler test is in `capture_tool/KIEM_CHUNG_DO_CAO.md` and `analysis/height_truth_report.py` compares its markers with the estimate.

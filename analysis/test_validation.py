@@ -38,3 +38,35 @@ class Validation(unittest.TestCase):
         session(self.folder, self.truth, self.samples[:-4])
         with self.assertRaises(ValueError):
             aba(self.folder)
+
+    def test_markers_require_a_matching_observer_snapshot(self):
+        session(self.folder, self.truth, self.samples)
+        path = self.folder / "height.csv"
+        text = path.read_text()
+        for old, new in (("0,10,", "0,9.95,"), ("0,10,0.1", "0,10,1.1"),
+                         (",1,0\n", ",1,0.9\n")):
+            path.write_text(text.replace(old, new))
+            with self.assertRaises(ValueError):
+                aba(self.folder)
+        path.write_text(text.replace("0,10,", "0,10.0000000002,"))
+        self.assertEqual(aba(self.folder)["markers"][0]["n"], 5)
+        (self.folder / "VALIDATION_ONLY.txt").touch()
+        with self.assertRaises(ValueError):
+            aba(self.folder)
+
+    def test_rezero_invalidates_rise_measurement(self):
+        session(self.folder, self.truth, self.samples)
+        path = self.folder / "ground_truth.csv"
+        path.write_text(path.read_text().replace(",101325,B", ",101310,B"))
+        with self.assertRaisesRegex(ValueError, "pressure reference"):
+            aba(self.folder)
+
+    def test_clock_audit_reports_unmatched_files(self):
+        from test_flight_report import make_flight
+        from validation import clock_audit
+        make_flight(self.folder)
+        (self.folder / "Stabilizer_s2.mat").touch()
+        (self.folder / "QDrone_s3.mat").touch()
+        report = clock_audit(self.folder)
+        self.assertEqual(len(report["sessions"]), 1)
+        self.assertEqual({r["session"] for r in report["skipped"]}, {"s2", "s3"})

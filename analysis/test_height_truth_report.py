@@ -9,8 +9,9 @@ def session(d, truth, samples):
     d = pathlib.Path(d)
     (d / "height.csv").write_text("host_utc_s,target_s,height_filtered_m,height_raw_m,vertical_speed_m_s,valid,epoch\n" + "".join(
         f"0,{t},{f},{r},0,{v},{e}\n" for t, f, r, v, e in samples))
+    values = {(t, e): (f, r) for t, f, r, v, e in samples if v}
     (d / "ground_truth.csv").write_text("host_utc_s,target_s,epoch,measured_relative_m,estimated_filtered_m,estimated_raw_m,reference_Pa,label\n" + "".join(
-        f"0,{t},{e},{m},0,0,0,{lab}\n" for t, e, m, lab in truth))
+        f"0,{t},{e},{m},{values.get((t,e), (0,0))[0]},{values.get((t,e), (0,0))[1]},101325,{lab}\n" for t, e, m, lab in truth))
 
 
 class HeightTruth(unittest.TestCase):

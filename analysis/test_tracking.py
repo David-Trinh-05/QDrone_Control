@@ -32,3 +32,17 @@ class Tracking(unittest.TestCase):
         self.assertIsNone(evaluate(rows)["settling_s"])
         rows[-1]["target_z_m"] = 0
         self.assertNotIn("settling_s", evaluate(rows))
+
+    def test_censored_or_preexisting_fallback(self):
+        for field, value in (("sensor_valid", 0), ("failsafe_active", 1)):
+            rows = step()
+            rows[0][field] = value
+            first, last = evaluate(rows)["invalid_intervals"]
+            self.assertIsNone(first["first_active_delay_s"])
+            self.assertIsNone(last["first_valid_s"])
+            self.assertEqual(first["first_valid_s"], 1.5)
+        rows = step()
+        rows[1]["t_s"] = .1
+        first = evaluate(rows)["invalid_intervals"][0]
+        self.assertTrue(first["coverage_gap"])
+        self.assertIsNone(first["first_active_delay_s"])

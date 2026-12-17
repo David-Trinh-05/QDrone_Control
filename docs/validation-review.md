@@ -27,11 +27,11 @@ python3 -m unittest discover -s analysis
 
 ### Paired QUARC recordings
 
-The clock audit uses all samples, including idle intervals. It reports mean logged rate, median period, p99 absolute deviation from that period, longest interval and intervals above 1.5 times the median. A session with a clock reset or unequal timestamps is excluded. Inspect missing counterpart files separately. Count samples with thrust above 4 N only as a command diagnostic.
+The clock audit uses all samples, including idle intervals. It reports mean logged rate, median period, p99 absolute deviation from that period, longest interval and intervals above 1.5 times the median. A session with a clock reset or unequal timestamps is excluded. The audit lists missing counterpart files among skipped sessions. Count samples with thrust above 4 N only as a command diagnostic.
 
 ### Independent height markers
 
-Use the [ruler protocol](../capture_tool/KIEM_CHUNG_DO_CAO.md). Keep one A–B–A cycle per folder. Each marker needs a stationary five-second interval before it, at least five valid points and no gap over 1.25 s including the boundaries. Record the same reference at A twice. The scorer subtracts the ruler height from each window mean. Rise error subtracts the first error from the second, return error subtracts the first from the last. RMSE is over three marker means. This test cannot measure flight tracking or settling.
+Use the [ruler protocol](../capture_tool/KIEM_CHUNG_DO_CAO.md). Keep one A–B–A cycle per folder. Keep the original marker snapshot fields. The scorer checks that all three pressure references agree. It matches target time and both saved height values against the observer sample in the same epoch and rejects validation-only fixtures. Each marker needs a stationary five-second interval before it, at least five valid points and no gap over 1.25 s including the boundaries. Record the same reference at A twice. The scorer subtracts the ruler height from each window mean. Rise error subtracts the first error from the second, return error subtracts the first from the last. RMSE is over three marker means. This test cannot measure flight tracking or settling.
 
 ### Independent tracking reference
 
@@ -41,7 +41,7 @@ Provide a synchronized CSV with metres, seconds, one frame and positive z upward
 t_s,x_m,y_m,z_m,target_x_m,target_y_m,target_z_m,estimate_z_m,sensor_valid,failsafe_active
 ```
 
-Use binary flags. Keep the original timebase, document reference alignment and include synchronization uncertainty. The scorer weights samples equally. It reports 3D tracking, altitude tracking and height estimation RMSE. A fixed XY target adds horizontal RMS and end-to-start drift. For exactly one altitude step it measures directional overshoot and the first sample after which height stays within 5 cm through the end, requiring at least one second of coverage. Gaps suppress the settling claim. A null fallback delay means no active sample was observed in that invalid interval. Inspect truncated intervals and pre-existing flags before attributing causality. These checks have synthetic test coverage. Independent hardware tracking remains unverified.
+Use binary flags. Keep the original timebase, document reference alignment and include synchronization uncertainty. The scorer weights samples equally. It reports 3D tracking, altitude tracking and height estimation RMSE. A fixed XY target adds horizontal RMS and end-to-start drift. For exactly one altitude step it measures directional overshoot and the first sample after which height stays within 5 cm through the end, requiring at least one second of coverage. Gaps suppress the settling claim. A delay requires an observed inactive flag immediately before the dropout and continuous coverage until the first active sample. A null delay can indicate missing activation, a pre-existing flag, missing prehistory or a sampling gap. Inspect `coverage_gap`, `already_active` and `first_valid_s` before interpreting an interval. A missing recovery leaves `first_valid_s` null. These checks have synthetic test coverage. Independent hardware tracking remains unverified.
 
 ## Review form
 

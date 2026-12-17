@@ -9,7 +9,7 @@ Mục tiêu: phân biệt nhiễu, trễ bộ lọc và trôi barometer. Không 
    mark_height_truth(0.5,'raised_50cm');
 4. Hạ về đúng mốc, giữ yên 10 giây:
    mark_height_truth(0,'ground_after');
-5. Nhắn trợ lý “đọc bài 50 cm”. Không bấm lấy lại mốc giữa ba bước.
+5. Không lấy lại mốc giữa ba bước. Sau khi ghi đủ ba mốc, chạy `python3 analysis/validation.py aba height_sessions/SESSION` từ thư mục gốc của repo. Thay SESSION bằng tên phiên. Xem [quy trình kiểm tra](../docs/validation-review.md) để đọc sai số.
 
 Ghi chú:
 - 0,16 -> 0,27 m là mức tăng 0,11 m. Cần so với mức nâng thật 0,50 m, không so riêng số cuối 0,27.

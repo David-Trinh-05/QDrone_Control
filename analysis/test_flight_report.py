@@ -84,6 +84,23 @@ class FlightReport(unittest.TestCase):
             with self.assertRaises(ValueError):
                 fr.read_matrix(d / "QDrone_s1.mat", "QDrone_data", 23)
 
+    def test_idle_gap_counts_only_in_command_span(self):
+        t = list(range(30))
+        q = [[0.] * len(t) for _ in range(23)]
+        c = [[0.] * len(t) for _ in range(20)]
+        q[0], c[0] = t, t.copy()
+        q[20] = [12.] * 10 + [8.] * 10 + [12.] * 10
+        c[16] = [5.] * 10 + [0.] * 10 + [5.] * 10
+        report = fr.summarize(q, c)
+        self.assertEqual(report["battery_span_samples"], 30)
+        self.assertEqual(report["powered_samples"], 20)
+        self.assertAlmostEqual(report["battery_below_flag_filtered_frac"], 1/3)
+        self.assertEqual(report["powered_battery_below_flag_filtered_frac"], 0)
+        self.assertEqual(report["powered_battery_below_limit_filtered_frac"], 0)
+        c[0][-1] += .1
+        with self.assertRaises(ValueError):
+            fr.summarize(q, c)
+
     def test_no_powered_samples(self):
         q = [[0.0, 0.001]] + [[0.0, 0.0]] * 22
         c = [[0.0, 0.001]] + [[0.0, 0.0]] * 19

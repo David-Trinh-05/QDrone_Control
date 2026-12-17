@@ -9,7 +9,10 @@ Cách chạy:
 1. Dừng Read_IMU và các target khác dùng drone.
 2. Trong MATLAB:
    cd('<thu_muc_repo>');
-   addpath(fullfile(pwd,'capture_tool'));
+   setup_project;
+   if ~isfile('Read_IMU_Height.slx')
+       restore_source_model('Read_IMU_Height');
+   end
    open_system('Read_IMU_Height.slx');
    open_system('Read_IMU_Height/Ground Reference Height');
 3. QUARC > Build rồi Start. Model chỉ đọc cảm biến; các cờ ghi đầu ra/PWM bị tắt.

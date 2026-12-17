@@ -23,12 +23,13 @@ MATLAB/Simulink + QUARC code that flies a real Quanser QDrone from a FrSky trans
 | 1 | 2884 | 455 s | 0.456 → 0.040 m | +0.43 → +0.41 m |
 | 2 | 2167 | 340 s | 0.455 → 0.037 m | −0.95 → −0.93 m |
 
-The filter cuts sample-to-sample noise by about 11×, but the slow drift is almost the same as in the raw signal, so it comes from the barometer, not from the filter. The log has no ground-truth height, so these numbers show smoothness, not accuracy. Tracked in [#2](https://github.com/David-Trinh-05/QDrone_Control/issues/2).
+Filtering reduced the standard deviation of consecutive height differences by about 11×. Slow drift persisted. Its cause and absolute height accuracy remain unknown without a reference measurement. Tracked in [#2](https://github.com/David-Trinh-05/QDrone_Control/issues/2).
 
 ```bash
 python3 analysis/height_report.py path/to/height.csv   # the log itself is not in the repository
 python3 analysis/flight_report.py path/to/saved_data/Stabilizer_QDrone_048378   # per-flight summary of QUARC log pairs
-python3 analysis/height_truth_report.py path/to/height_sessions/<session>   # ruler markers vs estimate
+python3 analysis/height_truth_report.py height_sessions/SESSION   # inspect individual markers
+python3 analysis/validation.py aba height_sessions/SESSION        # validate one cycle and score it
 python3 analysis/depth_report.py path/to/capture_sessions/<session>   # RealSense depth ranges
 python3 analysis/flight_report.py <folder> --json r.json && python3 analysis/plot_flights.py docs/flight_summary.png r.json   # chart; needs matplotlib
 cd analysis && python3 -m unittest -v   # also run in CI; the MATLAB/QUARC parts need MATLAB and the drone, so CI does not cover them
@@ -36,11 +37,13 @@ cd analysis && python3 -m unittest -v   # also run in CI; the MATLAB/QUARC parts
 
 ### Results: flight logs
 
-`analysis/flight_report.py` summarises QUARC log pairs (`QDrone_*.mat` + `Stabilizer_*.mat`) per session. "Powered" means the thrust command is above 4 N; the logs have no arm gate, so this does not prove the vehicle was airborne. The ten powered sessions below were recorded on 4-6 Nov with the Quanser stock Stabilizer and early variants, before the current Flow Assist pair, so they are a baseline and not a result of Flow Assist.
+`analysis/flight_report.py` summarises QUARC log pairs (`QDrone_*.mat` + `Stabilizer_*.mat`) per session. "Powered" means the thrust command is above 4 N; the logs have no arm gate, so this does not prove the vehicle was airborne. The ten sessions shown below each have at least one second above the command threshold. They were recorded on 4-6 Nov with the Quanser stock Stabilizer and early variants, before the current Flow Assist pair, so they are a baseline and not a result of Flow Assist.
+
+**Correction to the battery columns.** The original analysis counted every sample from the first to the last thrust command above 4 N, including intervening pauses. The table and chart retain those published aggregates. Gyro RMS and motor saturation use only commands above 4 N. The updated JSON also reports voltage fractions restricted to those commands under `powered_battery_*`. Powered duration estimates the number of selected samples times the median logged period.
 
 | Session (Nov 2026) | Powered | Gyro RMS | Motor at limit | Battery below 10.5 V | Battery below 9 V |
 |---|---|---|---|---|---|
-| 04, 10:05 | 55 s | 11.0 °/s | 0.1 % | 36 % of powered time | 15 % |
+| 04, 10:05 | 55 s | 11.0 °/s | 0.1 % | 36 % | 15 % |
 | 05, 13:04 | 44 s | 14.4 °/s | 2.2 % | 55 % | 0.2 % |
 | 05, 13:08 | 44 s | 10.5 °/s | 1.3 % | 51 % | 24 % |
 | 05, 14:17 | 19 s | 5.7 °/s | 0 % | 63 % | 25 % |
@@ -51,11 +54,12 @@ cd analysis && python3 -m unittest -v   # also run in CI; the MATLAB/QUARC parts
 | 06, 17:23 | 46 s | 24.6 °/s | 1.2 % | 0 % | 0 % |
 | 06, 17:30 | 38 s | 24.0 °/s | 3.2 % | 0 % | 0 % |
 
-- The four sessions of 4-5 Nov up to 14:17 spent 36-63 % of the powered time below 10.5 V, the level at which the Stabilizer models raise their Low Battery flag, and three of them read below 9 V (3 × 3.0 V) for 15-25 % of the time, still after a 9-sample median filter, so these are not single-sample dropouts. From 05 Nov 14:41 on, no session goes below 10.5 V. The log cannot tell a weak pack from a measurement artefact under load, and it does not record what the flag did to the motors.
-![Gyro RMS and low-battery time per flight](docs/flight_summary.png)
+The first four rows had 36–63% of command-span samples below 10.5 V after a nine-sample median filter. Three had 15–25% below 9 V. The remaining rows had no filtered readings below 10.5 V in that span. These readings cannot distinguish a weak pack from measurement effects or establish the controller response.
+
+![Gyro RMS and low-voltage sample fractions across each command span](docs/flight_summary.png)
 
 - On 05 Nov 14:41, 17 % of the motor commands sat at the limit while the gyro RMS was 31 °/s, the worst session for control authority.
-- Four further sessions were empty or truncated and are skipped with a message.
+- The analysis reports excluded sessions separately. Empty, truncated and misaligned recordings are excluded.
 
 The raw logs belong to the lab and are not in the repository; only these aggregates are.
 
@@ -63,7 +67,7 @@ The raw logs belong to the lab and are not in the repository; only these aggrega
 
 ### Next steps
 
-- **Ground-truth height** (issue [#2](https://github.com/David-Trinh-05/QDrone_Control/issues/2)): the barometric drift above cannot be judged without a measured height. The ruler test is in `capture_tool/KIEM_CHUNG_DO_CAO.md` and `analysis/height_truth_report.py` compares its markers with the estimate.
+- **Ground-truth height** (issue [#2](https://github.com/David-Trinh-05/QDrone_Control/issues/2)): the barometric drift above cannot be judged without a measured height. The ruler test is in `capture_tool/KIEM_CHUNG_DO_CAO.md` and the [validation procedure](docs/validation-review.md) explains the required evidence.
 - **Low-battery behaviour:** the models raise a Low Battery flag at 10.5 V. In the FA model the flag is wired to the LED colour logic and the telemetry packet; a text search of the `.mdl` found no link to the motor command path, which is not proof. The logs do not record the flag. Confirm the wiring in Simulink and log the flag with the thrust command. This needs MATLAB and the drone.
 - **Everything that needs the drone** is listed with steps in [docs/HARDWARE_TODO_VI.md](docs/HARDWARE_TODO_VI.md) (Vietnamese).
 - **RealSense depth:** `capture_tool/build_qdrone_capture.m` can add the RealSense RGB/IR/depth streams (about 2 Hz recording), and `analysis/depth_report.py capture_sessions/<session>` reports the valid-pixel fraction and the range (median, 5th and 95th percentile) in the centre window of each depth frame. It is tested only on synthetic frames: the saved capture sessions were made with `include_realsense=false`, so no real depth data exists yet, and nothing in the control path uses it. The depth unit is assumed to be millimetres. The Quanser guide describes only the optical-flow camera as downward-facing, so confirm how the RealSense is mounted before using it: a forward-facing camera gives obstacle distance, not height above ground.

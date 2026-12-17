@@ -38,16 +38,25 @@ def evaluate(rows, band_m=.05):
         out["settling_s"] = (times[last+1] - times[start] if last+1 < len(values)
                              and times[-1] - times[last+1] >= 1 and not clock["gaps_over_1p5_periods"] else None)
     intervals = []
-    start = None
+    current = None
+    max_gap = 1.5 * clock["nominal_period_ms"] / 1000
     for i, r in enumerate(values):
-        if not r[8] and start is None:
-            start = i
-            intervals.append(dict(start_s=times[i], already_active=bool(i and values[i-1][9]),
-                                  first_active_delay_s=None))
+        gap = bool(i and times[i]-times[i-1] > max_gap)
+        if current is not None and gap:
+            current["coverage_gap"] = True
         if r[8]:
-            start = None
-        elif r[9] and intervals[-1]["first_active_delay_s"] is None:
-            intervals[-1]["first_active_delay_s"] = times[i]-times[start]
+            if current is not None:
+                current["first_valid_s"] = times[i]
+            current = None
+            continue
+        if current is None:
+            current = dict(start_s=times[i], first_valid_s=None, coverage_gap=gap,
+                           already_active=bool(values[i-1][9]) if i and not gap else None,
+                           first_active_delay_s=None)
+            intervals.append(current)
+        if (r[9] and current["already_active"] is False and not current["coverage_gap"]
+                and current["first_active_delay_s"] is None):
+            current["first_active_delay_s"] = times[i]-current["start_s"]
     out["invalid_intervals"] = intervals
     return out
 

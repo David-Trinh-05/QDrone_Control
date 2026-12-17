@@ -28,7 +28,10 @@ Mọi file kết quả nằm trong thư mục `height_sessions`, `capture_sessio
 
    ```matlab
    cd('<thu_muc_repo>');
-   addpath(fullfile(pwd,'capture_tool'));
+   setup_project;
+   if ~isfile('Read_IMU_Height.slx')
+       restore_source_model('Read_IMU_Height');
+   end
    open_system('Read_IMU_Height.slx');
    ```
 
@@ -46,11 +49,12 @@ Mọi file kết quả nằm trong thư mục `height_sessions`, `capture_sessio
 **Phân tích:**
 
 ```bash
-python3 analysis/height_truth_report.py height_sessions/<phiên>
-python3 analysis/height_report.py height_sessions/<phiên>/height.csv
+python3 analysis/height_truth_report.py height_sessions/SESSION
+python3 analysis/validation.py aba height_sessions/SESSION
+python3 analysis/height_report.py height_sessions/SESSION/height.csv
 ```
 
-Cập nhật bảng "barometric height" trong README bằng sai số so với thước, rồi đóng issue #2.
+Thay SESSION bằng tên thư mục thực. Mỗi phiên chỉ ghi một chu kỳ. Giữ nguyên tệp do observer tạo để đối chiếu mẫu và áp suất mốc. Chỉ công bố kết quả được lab duyệt. Kiểm tra từng mục của issue #2 trước khi đóng.
 
 ## 2. Ghi phiên capture có RealSense
 
@@ -137,7 +141,7 @@ Nếu cần dùng QGC để xem cảm biến khi thử, làm theo `qgc_bridge/GU
 ## Danh sách kiểm nhanh
 
 - [ ] Pin sạc đầy, ghi điện áp bắt đầu
-- [ ] 1. Đo A–B–A ở 0,5 / 1,0 / 1,5 m, mỗi mức ít nhất 3 lần → `height_truth_report.py`
+- [ ] 1. Đo A–B–A ở 0,5 / 1,0 / 1,5 m, mỗi mức ít nhất 3 lần → `validation.py aba`
 - [ ] 2. Phiên capture có RealSense, ba khoảng cách đo bằng thước → `depth_report.py`
 - [ ] 3. Xác nhận cờ Low Battery nối đến đâu; ghi cờ vào log
 - [ ] 4. Hiệu chuẩn camera, shadow stage, `verify_fa_shadow_log` PASS

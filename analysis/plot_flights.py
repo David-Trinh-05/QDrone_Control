@@ -1,4 +1,4 @@
-"""Bar chart of per-flight gyro RMS and low-battery time from flight_report.py --json files.
+"""Bar chart of per-flight gyro RMS and low-voltage sample fractions from flight_report.py --json files.
 
 Usage: python analysis/plot_flights.py out.png report1.json [report2.json ...]
 Needs matplotlib (not used by CI). Only powered sessions are drawn.
@@ -35,14 +35,14 @@ def main(out, paths):
     a.set_xlabel("Gyro RMS while powered (°/s)")
     b.barh(y, [100 * rows[n]["battery_below_flag_filtered_frac"] for n in order],
            color=[alert if rows[n]["battery_below_flag_filtered_frac"] > 0 else base for n in order])
-    b.set_xlabel("Powered time with battery below 10.5 V (%)")
+    b.set_xlabel("Command-span samples below 10.5 V (%)")
     b.set_xlim(0, 100)
     a.set_yticks(list(y))
     a.set_yticklabels([label(n) for n in order])
     for ax in (a, b):
         ax.spines[["top", "right"]].set_visible(False)
         ax.grid(axis="x", alpha=0.3)
-    fig.suptitle("QDrone flights, 4-6 Nov 2026 (baseline, before the current Flow Assist pair)", fontsize=10)
+    fig.suptitle("QDrone recordings, 4-6 Nov 2026 (baseline, before the current Flow Assist pair)", fontsize=10)
     fig.tight_layout()
     fig.savefig(out, dpi=150)
 

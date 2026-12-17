@@ -132,16 +132,16 @@ Nếu cần dùng QGC để xem cảm biến khi thử, làm theo `qgc_bridge/GU
 
 | Việc | Ở đâu |
 | --- | --- |
-| Cập nhật sai số độ cao thật | README, mục "Results: barometric height"; đóng issue #2 |
+| Cập nhật sai số độ cao thật | README, mục "Results: barometric height". Đối chiếu kết quả với yêu cầu của issue #2. |
 | Cập nhật hướng và độ chính xác RealSense | README, mục "Next steps" |
 | Cập nhật bảng và biểu đồ bay | README, mục "Results: flight logs", `docs/flight_summary.png` |
 | Xin lab đồng ý đăng số liệu tổng hợp | Hỏi lab trước khi push |
-| Dọn dữ liệu tải từ Drive | `/home/sup/data/uavlab-drive-top`, `/home/sup/data/uavlab-drive` |
+| Lưu log theo quy định của lab | Thư mục dữ liệu riêng ngoài Git. Chỉ đưa số liệu đã được duyệt vào báo cáo công khai. |
 
 ## Danh sách kiểm nhanh
 
 - [ ] Pin sạc đầy, ghi điện áp bắt đầu
-- [ ] 1. Đo A–B–A ở 0,5 / 1,0 / 1,5 m, mỗi mức ít nhất 3 lần → `validation.py aba`
+- [ ] 1. Đo A–B–A ở 0,5 m → `validation.py aba`. Các mức mở rộng và số lần lặp do nhóm thống nhất trước khi đo.
 - [ ] 2. Phiên capture có RealSense, ba khoảng cách đo bằng thước → `depth_report.py`
 - [ ] 3. Xác nhận cờ Low Battery nối đến đâu; ghi cờ vào log
 - [ ] 4. Hiệu chuẩn camera, shadow stage, `verify_fa_shadow_log` PASS
